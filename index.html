@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صدقة جارية على روح المرحوم محمد رضا</title>
+  <style>
+    body { font-family: sans-serif; background: #f6fdf7; margin: 0; padding: 0; color: #064e3b; }
+    header { background: #0f5132; color: white; padding: 30px; text-align: center; font-size: 32px; font-weight: bold; }
+    .container { width: 90%; margin: auto; padding: 20px; }
+    .section { background: white; padding: 25px; margin: 20px 0; border-radius: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); background-image: repeating-linear-gradient(45deg, #e8f5e9 0, #e8f5e9 10px, #f6fdf7 10px, #f6fdf7 20px); background: white; padding: 20px; margin: 15px 0; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .counter-circle { width: 150px; height: 150px; border-radius: 50%; border: 5px solid #0f5132; display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 20px auto; }
+    button { background: #0f5132; color: white; border: none; padding: 16px 28px; border-radius: 10px; cursor: pointer; font-size: 20px; margin:10px; }
+    button:hover { background: #0a3b24; }
+    .list-box { margin: 10px 0; }
+    .list-box button { width: 100%; }
+    .center { text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>صدقة جارية على روح المرحوم محمد رضا</header>
+
+<div class="container" id="homePage" style="background: #000; border-radius: 20px; padding: 50px;">
+  <div class="section center" style="padding:60px; background: rgba(255,255,255,0.8); border-radius:20px;">
+    <h2 style="font-size: 34px; margin-bottom: 30px;">اختر ما تريد</h2>
+    <button style="font-size: 26px; padding: 20px 40px; margin: 15px;" onclick="showPage('duaSelectionPage')">الأدعية</button>
+    <button style="font-size: 26px; padding: 20px 40px; margin: 15px;" onclick="showPage('zikrSelectionPage')">الأذكار</button>
+  </div>
+</div>
+<!-- صفحة اختيار الأدعية -->
+<div class="container" id="duaSelectionPage" style="display:none;">
+  <div class="section">
+    <h2>اختر الدعاء</h2>
+    <div id="dua-list"></div>
+  </div>
+  <button onclick="goHome()">العودة للرئيسية</button>
+</div>
+
+<!-- صفحة اختيار الأذكار -->
+<div class="container" id="zikrSelectionPage" style="display:none;">
+  <div class="section">
+    <h2>اختر الذكر</h2>
+    <div id="zikr-list"></div>
+  </div>
+  <button onclick="goHome()">العودة للرئيسية</button>
+</div>
+
+<!-- صفحة الدعاء المختار مع العداد -->
+<div class="container" id="duaCounterPage" style="display:none;">
+  <div class="section center">
+    <h2 id="selected-dua-text"></h2>
+    <div class="counter-circle" id="dua-counter">0</div>
+    <button id="dua-reset">إعادة التعيين</button>
+    <button onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</div>
+
+<!-- صفحة الذكر المختار مع العداد -->
+<div class="container" id="zikrCounterPage" style="display:none;">
+  <div class="section center">
+    <h2 id="selected-zikr-text"></h2>
+    <div class="counter-circle" id="zikr-counter">0</div>
+    <button id="zikr-reset">إعادة التعيين</button>
+    <button onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</div>
+
+<script>
+let dua = [
+  { text: "اللهم اغفر له وارحمه وتجاوز عنه", count: 0 },
+  { text: "اللهم اجعل قبره روضة من رياض الجنة", count: 0 },
+  { text: "اللهم نور قبره ووسع مدخله", count: 0 },
+  { text: "اللهم ارزقه الفردوس الأعلى من الجنة", count: 0 },
+  { text: "اللهم اجعل عمله جارياً بعد موته", count: 0 },
+  { text: "اللهم اجعل دعاءنا له سبباً في رفع درجته، ونوراً في قبره، وفرجاً له من كل ضيق وهم", count: 0 },
+  { text: "اللهم اجعل عمله الصالح شفيعاً له، وقلبه مطمئناً بالجنة، ورفيقاً للأنبياء والصالحين", count: 0 }
+];
+
+let zikr = [
+  { text: "سبحان الله وبحمده", count: 0 },
+  { text: "سبحان الله العظيم", count: 0 },
+  { text: "الحمد لله", count: 0 },
+  { text: "الله أكبر", count: 0 },
+  { text: "لا إله إلا الله", count: 0 },
+  { text: "أستغفر الله", count: 0 },
+  { text: "رضيت بالله رباً", count: 0 },
+  { text: "اللهم صل على محمد", count: 0 }
+];
+
+function renderSelectionList(items, listId, selectFunc) {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  items.forEach((item, index) => {
+    const div = document.createElement('div');
+    div.className = 'list-box';
+    const btn = document.createElement('button');
+    btn.innerText = item.text;
+    btn.onclick = () => selectFunc(index);
+    div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+let totalDuaCount = 0;
+let totalZikrCount = 0;
+
+function selectDua(index) {
+  document.getElementById('selected-dua-text').innerText = dua[index].text;
+  totalDuaCount = dua[index].count;
+  document.getElementById('dua-counter').innerText = totalDuaCount;
+  showPage('duaCounterPage');
+  document.getElementById('dua-counter').onclick = () => {
+    totalDuaCount++;
+    dua[index].count = totalDuaCount;
+    document.getElementById('dua-counter').innerText = totalDuaCount;
+  };
+}
+
+function selectZikr(index) {
+  document.getElementById('selected-zikr-text').innerText = zikr[index].text;
+  totalZikrCount = zikr[index].count;
+  document.getElementById('zikr-counter').innerText = totalZikrCount;
+  showPage('zikrCounterPage');
+  document.getElementById('zikr-counter').onclick = () => {
+    totalZikrCount++;
+    zikr[index].count = totalZikrCount;
+    document.getElementById('zikr-counter').innerText = totalZikrCount;
+  };
+}
+
+document.getElementById('dua-reset').onclick = () => {
+  totalDuaCount = 0;
+  document.getElementById('dua-counter').innerText = 0;
+};
+
+document.getElementById('zikr-reset').onclick = () => {
+  totalZikrCount = 0;
+  document.getElementById('zikr-counter').innerText = 0;
+};
+
+function showPage(pageId) {
+  ['homePage', 'duaSelectionPage', 'zikrSelectionPage', 'duaCounterPage', 'zikrCounterPage'].forEach(id => {
+    document.getElementById(id).style.display = (id === pageId) ? 'block' : 'none';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderSelectionList(dua, 'dua-list', selectDua);
+  renderSelectionList(zikr, 'zikr-list', selectZikr);
+});
+
+function goHome() {
+  showPage('homePage');
+}
+</script>
+
+</body>
+</html>
